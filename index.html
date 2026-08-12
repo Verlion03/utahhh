@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brankas Rahasia - Happy Bday</title>
+<audio id="bg-music" loop>
+  <source src="ahay.mp3" type="audio/mpeg">
+</audio>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Caveat:wght@600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #1a2a4a;
+    --bg2: #162240;
+    --cyan: #00e5ff;
+    --pink: #ff2d78;
+    --white: #e8f0fe;
+    --card: rgba(255,255,255,0.07);
+    --border: rgba(0,229,255,0.3);
+  }
+
+  body {
+    background: transparent;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--white);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background image with blur */
+  #bg-image {
+    position: fixed;
+    inset: 0;
+    background-image: url('amier.png');
+    background-size: cover;
+    background-position: center;
+    filter: blur(20px) brightness(0.45) saturate(1.3);
+    transform: scale(1.08);
+    z-index: 0;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Scanlines */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ====== PAGES ====== */
+  .page {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .page.hidden {
+    display: none;
+  }
+
+  /* ====== BRANKAS PAGE ====== */
+  .vault-box {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    padding: 30px 28px 24px;
+    width: 320px;
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.4),
+      0 0 0 1px rgba(255,255,255,0.05),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+    position: relative;
+  }
+
+  .vault-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--cyan);
+    text-align: center;
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(0,229,255,0.7);
+    margin-bottom: 4px;
+  }
+
+  .vault-status {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    text-align: center;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .vault-status span {
+    color: #ff6b6b;
+  }
+
+  /* Display */
+  .display {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.13);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .digit-slot {
+    width: 28px;
+    height: 36px;
+    border-bottom: 2px solid rgba(0,229,255,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-family: 'Orbitron', monospace;
+    color: var(--cyan);
+    text-shadow: 0 0 10px var(--cyan);
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .digit-slot.active {
+    border-bottom-color: var(--cyan);
+    box-shadow: 0 4px 0 rgba(0,229,255,0.4);
+  }
+
+  .digit-slot::after {
+    content: '—';
+    color: rgba(0,229,255,0.3);
+    font-size: 18px;
+    position: absolute;
+    bottom: -4px;
+  }
+
+  .digit-slot.filled::after { display: none; }
+
+  .hint-text {
+    font-size: 9px;
+    color: rgba(255,255,255,0.3);
+    text-align: center;
+    letter-spacing: 1.5px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+
+  /* Numpad */
+  .numpad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .num-btn {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    padding: 14px 0;
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--white);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .num-btn:hover {
+    background: rgba(0,229,255,0.12);
+    border-color: rgba(0,229,255,0.4);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,0.2);
+  }
+
+  .num-btn:active {
+    transform: scale(0.93);
+    background: rgba(0,229,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+  }
+
+  .num-btn.del {
+    color: var(--pink);
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-color: rgba(255,45,120,0.2);
+  }
+
+  .num-btn.del:hover {
+    background: rgba(255,45,120,0.12);
+    border-color: rgba(255,45,120,0.5);
+    box-shadow: 0 0 12px rgba(255,45,120,0.2);
+  }
+
+  .num-btn.ok {
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 1px;
+    border-color: rgba(0,229,255,0.2);
+  }
+
+  .num-btn.ok:hover {
+    background: rgba(0,229,255,0.15);
+    border-color: rgba(0,229,255,0.6);
+  }
+
+  /* Error shake */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  .error-msg {
+    font-size: 9px;
+    color: var(--pink);
+    text-align: center;
+    letter-spacing: 1px;
+    margin-top: 10px;
+    height: 14px;
+    text-shadow: 0 0 8px rgba(255,45,120,0.6);
+  }
+
+  /* ====== REVEAL PAGE ====== */
+  #reveal-page {
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    flex-direction: row;
+    padding: 20px;
+  }
+
+  /* Polaroids */
+  .polaroids {
+    position: relative;
+    width: 240px;
+    height: 300px;
+    flex-shrink: 0;
+  }
+
+  .polaroid {
+    position: absolute;
+    background: #f5f0e8;
+    padding: 10px 10px 32px;
+    box-shadow: 4px 8px 24px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    transform-origin: center bottom;
+  }
+
+  .polaroid:nth-child(1) {
+    width: 150px;
+    left: 0px;
+    top: 40px;
+    transform: rotate(-12deg);
+    z-index: 1;
+  }
+  .polaroid:nth-child(2) {
+    width: 155px;
+    left: 45px;
+    top: 20px;
+    transform: rotate(2deg);
+    z-index: 2;
+  }
+  .polaroid:nth-child(3) {
+    width: 148px;
+    left: 85px;
+    top: 55px;
+    transform: rotate(10deg);
+    z-index: 3;
+  }
+
+  .polaroid:hover {
+    transform: rotate(0deg) scale(1.12) translateY(-20px) !important;
+    z-index: 100 !important;
+    box-shadow: 8px 20px 50px rgba(0,0,0,0.7);
+  }
+
+  .polaroid img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(80%) contrast(1.1);
+    transition: filter 0.4s ease;
+  }
+
+  .polaroid:hover img {
+    filter: grayscale(0%) contrast(1.05) brightness(1.05);
+  }
+
+  .polaroid-label {
+    font-family: 'Caveat', cursive;
+    font-size: 12px;
+    color: #555;
+    text-align: center;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  /* Mission Card */
+  .mission-card {
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(24px) saturate(1.3);
+    -webkit-backdrop-filter: blur(24px) saturate(1.3);
+    border: 1px solid rgba(255,45,120,0.35);
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    width: 300px;
+    position: relative;
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.35),
+      0 0 0 1px rgba(255,255,255,0.04),
+      inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: fadeSlideIn 0.8s ease 0.3s both;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stamp */
+  .stamp {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    background: var(--pink);
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 5px 10px;
+    border-radius: 2px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    transform: rotate(3deg);
+    box-shadow: 0 2px 12px rgba(255,45,120,0.5);
+  }
+
+  .mission-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 15px rgba(0,229,255,0.6);
+  }
+
+  .mission-meta {
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.8;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .mission-meta b {
+    color: var(--cyan);
+  }
+
+  .mission-divider {
+    border: none;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    margin: 10px 0;
+  }
+
+  .mission-body {
+    font-size: 10.5px;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 10px;
+  }
+
+  .mission-highlight {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pink);
+    line-height: 1.4;
+    margin: 10px 0;
+    text-shadow: 0 0 12px rgba(255,45,120,0.4);
+  }
+
+  .mission-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 10px;
+  }
+
+  .mission-id {
+    font-size: 8px;
+    color: rgba(255,255,255,0.2);
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+  }
+
+  .mission-btn {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    color: var(--pink);
+    border: 1px solid rgba(255,45,120,0.4);
+    background: rgba(255,45,120,0.08);
+    backdrop-filter: blur(8px);
+    padding: 5px 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    border-radius: 8px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .mission-btn:hover {
+    background: rgba(255,45,120,0.15);
+    box-shadow: 0 0 10px rgba(255,45,120,0.3);
+  }
+
+  /* Floating particles */
+  .particle {
+    position: fixed;
+    width: 3px;
+    height: 3px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 5;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) translateX(30px); opacity: 0; }
+  }
+
+  /* Success flash */
+  @keyframes successFlash {
+    0%, 100% { box-shadow: 0 0 40px rgba(0,229,255,0.12); }
+    50% { box-shadow: 0 0 60px rgba(0,229,255,0.5), 0 0 120px rgba(0,229,255,0.2); }
+  }
+
+  .success-flash {
+    animation: successFlash 0.6s ease 2;
+  }
+
+  /* Cursor blink */
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .digit-slot.active.filled { animation: blink 1s infinite; }
+
+  /* Photo modal overlay */
+  .photo-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  }
+
+  .photo-modal.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .photo-modal img {
+    max-width: 80vw;
+    max-height: 80vh;
+    border-radius: 4px;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8);
+    filter: grayscale(0%) brightness(1.05);
+    transform: scale(0.8);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .photo-modal.open img {
+    transform: scale(1);
+  }
+
+  .close-modal {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    font-family: monospace;
+  }
+
+  .close-modal:hover { opacity: 1; }
+
+  /* Music Player - Spotify style */
+  .music-player {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    left: auto;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 10px 18px 10px 10px;
+    backdrop-filter: blur(28px) saturate(1.5);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.15),
+      0 0 0 1px rgba(255,255,255,0.05);
+    min-width: 260px;
+    animation: slideUpPlayer 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+
+  @keyframes slideUpPlayer {
+    from { transform: translateY(80px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .album-art {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    animation: none;
+  }
+
+  .album-art.spinning {
+    animation: spinAlbum 8s linear infinite;
+    border-radius: 50%;
+  }
+
+  @keyframes spinAlbum {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .music-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    gap: 2px;
+  }
+
+  .music-title {
+    font-size: 11px;
+    color: #fff;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .music-artist {
+    font-size: 9px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.3px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .music-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .music-toggle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    padding: 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  .music-toggle:hover {
+    transform: scale(1.08);
+    background: #e8e8e8;
+  }
+
+  .music-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: #000;
+  }
+
+  .music-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 16px;
+  }
+
+  .music-bars span {
+    display: block;
+    width: 3px;
+    background: var(--cyan);
+    border-radius: 2px;
+    animation: barBounce 0.8s ease-in-out infinite alternate;
+    opacity: 0.85;
+  }
+
+  .music-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+  .music-bars span:nth-child(2) { height: 12px; animation-delay: 0.15s; }
+  .music-bars span:nth-child(3) { height: 8px; animation-delay: 0.3s; }
+  .music-bars span:nth-child(4) { height: 14px; animation-delay: 0.1s; }
+
+  @keyframes barBounce {
+    from { transform: scaleY(0.4); }
+    to { transform: scaleY(1); }
+  }
+
+  .music-bars.paused span { animation-play-state: paused; opacity: 0.25; }
+
+
+  /* ====== SPOTIFY POPUP ====== */
+  .spotify-popup {
+    position: fixed; inset: 0; z-index: 200;
+    display: none; flex-direction: column; overflow: hidden;
+  }
+  .spotify-popup.open { display: flex; }
+  .sp-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background-size: cover; background-position: center;
+    filter: blur(50px) brightness(0.4) saturate(1.8);
+    transform: scale(1.15);
+  }
+  .sp-content {
+    position: relative; z-index: 3;
+    display: flex; flex-direction: column;
+    height: 100%; padding: 10px 24px 28px; color: #fff;
+  }
+  .sp-header {
+    display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 8px; padding-top: 0;
+  }
+  .sp-back {
+    background: none; border: none; cursor: pointer;
+    padding: 4px; display: flex; align-items: center;
+    opacity: 0.9; transition: opacity 0.2s;
+  }
+  .sp-back:hover { opacity: 1; }
+  .sp-header-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,0.7);
+  }
+  .sp-album-wrap { display: flex; justify-content: center; margin-top: 12px; margin-bottom: 0; }
+  .sp-album {
+    width: min(300px, 82vw); height: min(300px, 82vw);
+    border-radius: 12px; object-fit: cover;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  }
+  .sp-song-info { margin-bottom: 8px; }
+  .sp-title { font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+  .sp-artist { font-size: 14px; color: rgba(255,255,255,0.6); font-family: 'Share Tech Mono', monospace; margin-top: 4px; }
+  .sp-progress-wrap { margin-bottom: 10px; }
+  .sp-progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; cursor: pointer; margin-bottom: 8px; position: relative; }
+  .sp-progress-fill { height: 100%; background: #fff; border-radius: 2px; width: 0%; transition: width 0.5s linear; position: relative; }
+  .sp-progress-fill::after { content: ''; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; background: #fff; border-radius: 50%; }
+  .sp-times { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255,255,255,0.45); font-family: 'Share Tech Mono', monospace; }
+  .sp-controls { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; padding: 0 4px; padding-bottom: env(safe-area-inset-bottom, 8px); }
+  .sp-ctrl-btn { background: none; border: none; cursor: pointer; display: flex; align-items: center; padding: 4px; transition: transform 0.15s, opacity 0.15s; opacity: 0.85; }
+  .sp-ctrl-btn:hover { opacity: 1; transform: scale(1.1); }
+  .sp-ctrl-btn:active { transform: scale(0.95); }
+  .sp-play-main { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 24px rgba(0,0,0,0.5); transition: transform 0.15s; }
+  .sp-play-main:hover { transform: scale(1.06); }
+  .sp-play-main:active { transform: scale(0.95); }
+  .sp-lyrics-section { overflow: hidden; margin-bottom: 4px; }
+  .sp-lyrics-label { font-size: 9px; letter-spacing: 3px; color: rgba(255,255,255,0.3); font-family: 'Share Tech Mono', monospace; margin-bottom: 4px; }
+  .sp-lyrics-scroll { height: 80px; overflow: hidden; mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent); }
+  .sp-lyrics-inner { transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .lyric-line { font-family: 'Caveat', cursive; font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.3); line-height: 2.2; transition: all 0.4s ease; }
+  .lyric-line.active { color: #fff; font-size: 19px; text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+  .lyric-line.past { color: rgba(255,255,255,0.15); }
+  .reveal-lyrics { position: fixed; bottom: 20px; left: 24px; z-index: 50; max-width: 220px; pointer-events: none; opacity: 0; transition: opacity 0.5s ease; }
+  .reveal-lyrics.visible { opacity: 1; }
+  .reveal-lyric-line { font-family: 'Caveat', cursive; font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.2); line-height: 1.8; transition: all 0.5s ease; display: none; }
+  .reveal-lyric-line.active { color: rgba(255,255,255,0.85); font-size: 17px; text-shadow: 0 0 12px rgba(255,255,255,0.3); display: block; }
+
+  /* Responsive */
+  @media (max-width: 660px) {
+    #reveal-page {
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 30px;
+    }
+
+    .polaroids {
+      width: 200px;
+      height: 220px;
+    }
+
+    .polaroid:nth-child(1) { width: 120px; left: 0; top: 30px; }
+    .polaroid:nth-child(2) { width: 125px; left: 38px; top: 15px; }
+    .polaroid:nth-child(3) { width: 118px; left: 72px; top: 45px; }
+
+    .mission-card { width: 280px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== PAGE 1: BRANKAS ====== -->
+<div id="bg-image"></div>
+
+<!-- ====== PAGE 1: BRANKAS ====== -->
+<div class="page" id="vault-page">
+  <div class="vault-box" id="vault-box">
+    <div class="vault-title">BRANKAS RAHASIA</div>
+    <div class="vault-status">STATUS: <span>TERKUNCI</span></div>
+
+    <div class="display" id="display">
+      <div class="digit-slot active" id="slot-0"></div>
+      <div class="digit-slot" id="slot-1"></div>
+      <div class="digit-slot" id="slot-2"></div>
+      <div class="digit-slot" id="slot-3"></div>
+    </div>
+
+    <div class="hint-text">Masukkan Tanggal (TGL-BLN)</div>
+
+    <div class="numpad">
+      <button class="num-btn" onclick="pressNum('1')">1</button>
+      <button class="num-btn" onclick="pressNum('2')">2</button>
+      <button class="num-btn" onclick="pressNum('3')">3</button>
+      <button class="num-btn" onclick="pressNum('4')">4</button>
+      <button class="num-btn" onclick="pressNum('5')">5</button>
+      <button class="num-btn" onclick="pressNum('6')">6</button>
+      <button class="num-btn" onclick="pressNum('7')">7</button>
+      <button class="num-btn" onclick="pressNum('8')">8</button>
+      <button class="num-btn" onclick="pressNum('9')">9</button>
+      <button class="num-btn del" onclick="deleteNum()">HAPUS</button>
+      <button class="num-btn" onclick="pressNum('0')">0</button>
+      <button class="num-btn ok" onclick="checkCode()">OK</button>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+</div>
+
+<!-- ====== PAGE 2: REVEAL ====== -->
+<div class="page hidden" id="reveal-page">
+
+  <!-- Polaroids -->
+  <div class="polaroids">
+    <div class="polaroid" onclick="openModal(0)">
+      <img src="amir3.png" alt="foto1" id="photo-0">
+      <div class="polaroid-label"></div>
+    </div>
+    <div class="polaroid" onclick="openModal(1)">
+      <img src="amier.png" alt="foto2" id="photo-1">
+      <div class="polaroid-label"></div>
+    </div>
+    <div class="polaroid" onclick="openModal(2)">
+      <img src="amir2.png" alt="foto3" id="photo-2">
+      <div class="polaroid-label"></div>
+    </div>
+  </div>
+
+  <!-- Mission Card -->
+  <div class="mission-card">
+    <div class="stamp">amir</div>
+
+    <div class="mission-title">MISSION: HAPPY LEVEL UP DAY!</div>
+
+    <div class="mission-meta">
+      >> TARGET: MY bes plen gwah<br>
+      >> STATUS: <b>UNLOCKED</b>
+    </div>
+
+    <hr class="mission-divider">
+
+    <div class="mission-body">
+    anjay c eta ultah tahun euyy
+    
+      <br><br>
+      hbd dawg, panjang panjang umur twin
+      sehat sehat, dll dan lain lain awokawok
+    
+    </div>
+
+    <div class="mission-highlight">
+      sakitu w ti pusat mah,
+      ©abangnihbouszz
+    </div>
+
+    <div class="mission-footer">
+      <div class="mission-id">
+        SECURE ID: Anjay-15-1000<br>
+        ENCRYPTION: Anjay-LEVEL-15
+      </div>
+      <button class="mission-btn" onclick="resetVault()">[KUNCI LAGI MATANYA]</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Photo Modal -->
+<div class="photo-modal" id="photo-modal" onclick="closeModal()">
+  <span class="close-modal">✕</span>
+  <img src="" id="modal-img" alt="foto besar">
+</div>
+
+<!-- Music Player -->
+<div class="music-player" id="music-player" style="display:none;cursor:pointer" onclick="openSpotifyPopup()">
+  <img class="album-art" id="album-art" src="amier.png" alt="album">
+  <div class="music-info">
+    <div class="music-title">Segalanya Itu Kamu</div>
+    <div class="music-artist">David Bayu</div>
+  </div>
+  <div class="music-controls">
+    <div class="music-bars paused" id="music-bars">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <button class="music-toggle" id="music-toggle" onclick="toggleMusic()">
+      <svg id="icon-play" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><polygon points="6,3 20,12 6,21" fill="#000"/></svg>
+      <svg id="icon-pause" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none"><rect x="5" y="3" width="4" height="18" rx="1" fill="#000"/><rect x="15" y="3" width="4" height="18" rx="1" fill="#000"/></svg>
+    </button>
+  </div>
+</div>
+
+
+
+<!-- Spotify Popup -->
+<div class="spotify-popup" id="spotify-popup">
+  <div class="sp-bg" id="sp-bg"></div>
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,0.6);z-index:1"></div>
+  <div class="sp-content">
+
+    <!-- Back button top left -->
+    <div class="sp-header">
+      <button class="sp-back" onclick="closeSpotifyPopup()">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="white"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <span class="sp-header-title">LAGI DIPUTAR</span>
+      <div style="width:40px"></div>
+    </div>
+
+    <!-- Album art -->
+    <div class="sp-album-wrap">
+      <img class="sp-album" id="sp-album-img" src="amier.png" alt="album">
+    </div>
+
+    <!-- Spacer atas -->
+    <div style="flex:1"></div>
+
+    <!-- Lirik di tengah area kosong, ATAS judul -->
+    <div class="sp-lyrics-section">
+      <div class="sp-lyrics-label">LIRIK</div>
+      <div class="sp-lyrics-scroll">
+        <div class="sp-lyrics-inner" id="sp-lyrics-inner"></div>
+      </div>
+    </div>
+
+    <!-- Spacer bawah kecil -->
+    <div style="height:16px"></div>
+
+    <!-- Song info -->
+    <div class="sp-song-info">
+      <div class="sp-title">Segalanya Itu Kamu</div>
+      <div class="sp-artist">David Bayu</div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="sp-progress-wrap">
+      <div class="sp-progress-bar" id="sp-progress-bar" onclick="seekMusic(event)">
+        <div class="sp-progress-fill" id="sp-progress-fill"></div>
+      </div>
+      <div class="sp-times">
+        <span id="sp-time-current">0:00</span>
+        <span id="sp-time-total">0:00</span>
+      </div>
+    </div>
+
+    <!-- Controls mentok bawah -->
+    <div class="sp-controls">
+      <button class="sp-ctrl-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(255,255,255,0.6)"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+      </button>
+      <button class="sp-ctrl-btn" onclick="music.currentTime=0">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="sp-play-main" onclick="toggleMusic()">
+        <svg id="sp-icon-play" viewBox="0 0 24 24" width="28" height="28" fill="black"><polygon points="7,3 21,12 7,21"/></svg>
+        <svg id="sp-icon-pause" viewBox="0 0 24 24" width="28" height="28" fill="black" style="display:none"><rect x="5" y="3" width="4" height="18" rx="1"/><rect x="15" y="3" width="4" height="18" rx="1"/></svg>
+      </button>
+      <button class="sp-ctrl-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button class="sp-ctrl-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="rgba(255,255,255,0.6)"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Lyrics on Reveal Page bottom left -->
+<div class="reveal-lyrics" id="reveal-lyrics">
+  <div id="reveal-lyric-display"></div>
+</div>
+
+<script>
+  const LYRICS = [
+
+  ];
+
+  const music = document.getElementById('bg-music');
+  const bars = document.getElementById('music-bars');
+  const iconPlay = document.getElementById('icon-play');
+  const iconPause = document.getElementById('icon-pause');
+  const musicPlayer = document.getElementById('music-player');
+  const albumArt = document.getElementById('album-art');
+  const spPopup = document.getElementById('spotify-popup');
+  const spFill = document.getElementById('sp-progress-fill');
+  const spCurrent = document.getElementById('sp-time-current');
+  const spTotal = document.getElementById('sp-time-total');
+  const spIconPlay = document.getElementById('sp-icon-play');
+  const spIconPause = document.getElementById('sp-icon-pause');
+  const spAlbum = document.getElementById('sp-album-img');
+  const revealLyrics = document.getElementById('reveal-lyrics');
+  const revealLyricDisplay = document.getElementById('reveal-lyric-display');
+  const lyricsInner = document.getElementById('sp-lyrics-inner');
+  let isPlaying = false;
+  let currentLyricIdx = -1;
+  let progressInterval = null;
+  let revealLines = [];
+
+  // Build lyrics in popup
+  LYRICS.forEach(function(l, i) {
+    var div = document.createElement('div');
+    div.className = 'lyric-line';
+    div.id = 'lyric-' + i;
+    div.textContent = l[1];
+    lyricsInner.appendChild(div);
+  });
+
+  // Build reveal lyrics
+  LYRICS.forEach(function(l, i) {
+    var div = document.createElement('div');
+    div.className = 'reveal-lyric-line';
+    div.id = 'rlyric-' + i;
+    div.textContent = l[1];
+    revealLyricDisplay.appendChild(div);
+    revealLines.push(div);
+  });
+
+  function updateLyrics() {
+    var t = music.currentTime;
+    var idx = -1;
+    for (var i = 0; i < LYRICS.length; i++) {
+      if (t >= LYRICS[i][0]) idx = i;
+    }
+    if (idx === currentLyricIdx) return;
+    currentLyricIdx = idx;
+
+    document.querySelectorAll('.lyric-line').forEach(function(el, i) {
+      el.classList.remove('active', 'past');
+      if (i < idx) el.classList.add('past');
+      else if (i === idx) el.classList.add('active');
+    });
+
+    if (idx >= 0) {
+      var lineH = 40;
+      var offset = idx * lineH - 30;
+      lyricsInner.style.transform = 'translateY(-' + Math.max(0, offset) + 'px)';
+    }
+
+    revealLines.forEach(function(el, i) {
+      el.classList.remove('active');
+      el.style.display = 'none';
+      if (i >= idx - 1 && i <= idx + 1) {
+        el.style.display = 'block';
+        if (i === idx) el.classList.add('active');
+      }
+    });
+  }
+
+  function fmtTime(s) {
+    if (!s || isNaN(s)) return '0:00';
+    var m = Math.floor(s / 60);
+    var sec = Math.floor(s % 60);
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function startProgress() {
+    clearInterval(progressInterval);
+    progressInterval = setInterval(function() {
+      if (!music.duration) return;
+      var pct = (music.currentTime / music.duration) * 100;
+      spFill.style.width = pct + '%';
+      spCurrent.textContent = fmtTime(music.currentTime);
+      spTotal.textContent = fmtTime(music.duration);
+      updateLyrics();
+    }, 500);
+  }
+
+  function seekMusic(e) {
+    var bar = document.getElementById('sp-progress-bar');
+    var rect = bar.getBoundingClientRect();
+    var pct = (e.clientX - rect.left) / rect.width;
+    music.currentTime = pct * music.duration;
+  }
+
+  function syncPopupIcons() {
+    if (isPlaying) {
+      spIconPlay.style.display = 'none';
+      spIconPause.style.display = 'block';
+      spAlbum.classList.add('spinning');
+    } else {
+      spIconPlay.style.display = 'block';
+      spIconPause.style.display = 'none';
+      spAlbum.classList.remove('spinning');
+    }
+  }
+
+  function openSpotifyPopup() {
+    spPopup.style.display = 'flex';
+    setTimeout(function() { spPopup.classList.add('open'); }, 10);
+  }
+  function closeSpotifyPopup() {
+    spPopup.classList.remove('open');
+    setTimeout(function() { spPopup.style.display = 'none'; }, 400);
+  }
+
+  function startMusic() {
+    musicPlayer.style.display = 'flex';
+    revealLyrics.classList.add('visible');
+    // sync sp-bg with album art
+    var spBg = document.querySelector('.sp-bg');
+    if (spBg) spBg.style.backgroundImage = "url('" + albumArt.src + "')";
+    music.play().then(function() {
+      isPlaying = true;
+      iconPlay.style.display = 'none';
+      iconPause.style.display = 'block';
+      bars.classList.remove('paused');
+      albumArt.classList.add('spinning');
+      syncPopupIcons();
+      startProgress();
+    }).catch(function() {});
+  }
+
+  function toggleMusic() {
+    if (isPlaying) {
+      music.pause();
+      isPlaying = false;
+      iconPlay.style.display = 'block';
+      iconPause.style.display = 'none';
+      bars.classList.add('paused');
+      albumArt.classList.remove('spinning');
+      clearInterval(progressInterval);
+    } else {
+      music.play().catch(function() {});
+      isPlaying = true;
+      iconPlay.style.display = 'none';
+      iconPause.style.display = 'block';
+      bars.classList.remove('paused');
+      albumArt.classList.add('spinning');
+      startProgress();
+    }
+    syncPopupIcons();
+  }
+
+  const CORRECT_PASSWORD = "1308";
+  var currentInput = "";
+  var MAX_LEN = 4;
+
+  function pressNum(n) {
+    if (currentInput.length >= MAX_LEN) return;
+    currentInput += n;
+    updateDisplay();
+    clearError();
+  }
+
+  function deleteNum() {
+    if (currentInput.length === 0) return;
+    currentInput = currentInput.slice(0, -1);
+    updateDisplay();
+    clearError();
+  }
+
+  function updateDisplay() {
+    for (var i = 0; i < MAX_LEN; i++) {
+      var slot = document.getElementById('slot-' + i);
+      var val = currentInput[i];
+      slot.classList.remove('active', 'filled');
+      if (val !== undefined) {
+        slot.textContent = val;
+        slot.classList.add('filled');
+      } else {
+        slot.textContent = '';
+        if (i === currentInput.length) slot.classList.add('active');
+      }
+    }
+  }
+
+  function checkCode() {
+    if (currentInput.length < MAX_LEN) { showError('>> KODE BELUM LENGKAP <<'); return; }
+    if (currentInput === CORRECT_PASSWORD) {
+      document.getElementById('vault-box').classList.add('success-flash');
+      var vaultPage = document.getElementById('vault-page');
+      var revealPage = document.getElementById('reveal-page');
+      vaultPage.style.opacity = '1';
+      vaultPage.style.transition = 'opacity 0.5s ease';
+      setTimeout(function() {
+        vaultPage.style.opacity = '0';
+        setTimeout(function() {
+          vaultPage.classList.add('hidden');
+          revealPage.classList.remove('hidden');
+          revealPage.style.opacity = '0';
+          revealPage.style.transition = 'opacity 0.5s ease';
+          setTimeout(function() { revealPage.style.opacity = '1'; }, 30);
+          spawnParticles();
+          startMusic();
+        }, 500);
+      }, 700);
+    } else {
+      showError('>> AKSES DITOLAK — COBA LAGI <<');
+      document.getElementById('vault-box').classList.add('shake');
+      setTimeout(function() { document.getElementById('vault-box').classList.remove('shake'); }, 500);
+      currentInput = "";
+      updateDisplay();
+    }
+  }
+
+  function showError(msg) { document.getElementById('error-msg').textContent = msg; }
+  function clearError() { document.getElementById('error-msg').textContent = ''; }
+
+  function resetVault() {
+    music.pause(); music.currentTime = 0;
+    isPlaying = false;
+    iconPlay.style.display = 'block'; iconPause.style.display = 'none';
+    bars.classList.add('paused');
+    albumArt.classList.remove('spinning');
+    musicPlayer.style.display = 'none';
+    revealLyrics.classList.remove('visible');
+    clearInterval(progressInterval);
+    spPopup.classList.remove('open');
+    currentLyricIdx = -1;
+    lyricsInner.style.transform = 'translateY(0)';
+    syncPopupIcons();
+    currentInput = ""; updateDisplay(); clearError();
+    var rp = document.getElementById('reveal-page');
+    var vp = document.getElementById('vault-page');
+    rp.classList.add('hidden');
+    vp.classList.remove('hidden');
+    vp.style.opacity = '1';
+  }
+
+  function openModal(idx) {
+    document.getElementById('modal-img').src = document.getElementById('photo-' + idx).src;
+    document.getElementById('photo-modal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('photo-modal').classList.remove('open'); }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeModal(); closeSpotifyPopup(); }
+    if (e.key === 'Enter') checkCode();
+    if (e.key === 'Backspace') deleteNum();
+    if (/^[0-9]$/.test(e.key)) pressNum(e.key);
+  });
+
+  function spawnParticles() {
+    for (var i = 0; i < 20; i++) {
+      (function(i) {
+        setTimeout(function() {
+          var p = document.createElement('div');
+          p.className = 'particle';
+          p.style.left = Math.random() * 100 + 'vw';
+          p.style.animationDuration = (3 + Math.random() * 4) + 's';
+          p.style.animationDelay = (Math.random() * 2) + 's';
+          p.style.background = Math.random() > 0.5 ? '#00e5ff' : '#ff2d78';
+          p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+          document.body.appendChild(p);
+          setTimeout(function() { p.remove(); }, 8000);
+        }, i * 100);
+      })(i);
+    }
+  }
+</script>
+</body>
+</html>
